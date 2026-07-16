@@ -9,3 +9,6 @@ uv = "0.9.24"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+# Codex/Claude が生成する ephemeral worktree は毎回パスが変わり mise 未trustで
+# mise.toml が無効化される。親ディレクトリを信頼して作成時から自動trust扱いにする。
+trusted_config_paths = ["~/.codex/worktrees", "~/.claude/worktrees", "~/.herdr/worktrees"]
