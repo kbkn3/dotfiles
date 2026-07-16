@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# user scope の MCP サーバを Claude Code に登録する。
+# user scope は ~/.claude.json の top-level "mcpServers" に書かれ、その実体は
+# Claude Code 本体が頻繁に書き換えるため chezmoi で直接管理しない。
+# `claude mcp add-json -s user` 経由で冪等に注入する。
+#
+# 社内エンドポイント (confluenceMcpUrl) は公開 source に置かないよう、
+# 非追跡の ~/.config/chezmoi/chezmoi.toml [data] から注入する。空なら登録しない。
+
+set -euo pipefail
+
+{{ if and (eq .profile "work") .confluenceMcpUrl -}}
+if ! command -v claude >/dev/null 2>&1; then
+  echo "claude CLI not found; skipping user-scope MCP registration" >&2
+  exit 0
+fi
+
+# 冪等性のため、既存登録を一度削除してから入れ直す。
+# remove は対象が無いと exit 1 になるので失敗を無視する。
+register_mcp() {
+  local name="$1"
+  local json="$2"
+  claude mcp remove -s user "$name" >/dev/null 2>&1 || true
+  claude mcp add-json -s user "$name" "$json" >/dev/null
+  echo "registered user-scope MCP: $name"
+}
+
+# Confluence: 社内 mcp-remote 経由。トークンはランタイムで
+# ${CONFLUENCE_PERSONAL_ACCESS_TOKEN} を Claude Code が展開する。
+register_mcp confluence '{
+  "command": "npx",
+  "args": [
+    "mcp-remote",
+    {{ .confluenceMcpUrl | quote }},
+    "--transport",
+    "sse",
+    "--header",
+    "Authorization: Bearer ${CONFLUENCE_PERSONAL_ACCESS_TOKEN}"
+  ],
+  "timeout": 60000
+}'
+{{- else -}}
+echo "no user-scope MCP to register (profile={{ .profile }})"
+{{- end }}
