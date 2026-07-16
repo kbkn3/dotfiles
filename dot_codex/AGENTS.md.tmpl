@@ -1,1 +1,5 @@
-{{- template "AGENTS.md" . -}}
+{{ template "AGENTS.md" . }}
+
+## Codex ランタイム固有
+
+- `packageManager: pnpm@X` を pin するリポ（exp-library 等）では bare `pnpm` を使わず `corepack pnpm ...` を使う。Codex ランタイム同梱の pnpm 11.7.0 は git-hosted subdep（stdlib 由来 `ndarray-dtype-ctor` 等）を `CI=true`(frozen) 下で `ERR_PNPM_EXOTIC_SUBDEP` として弾くため。corepack 経由なら pin 版（10.34.4）を解決して通る。
