@@ -1,0 +1,18 @@
+# inspired-mino-design-skills — https://github.com/my-take-dev/inspired-mino-design-skills
+# ミノ駆動の設計判断原則を再構成した汎用設計スキル群を user scope に配置する。
+# タグにピン留めして再現性を確保し、バージョン更新は URL のタグ差し替えで行う。
+# 既存の ~/.agents/skills/ 配下（agmsg 等）を巻き込まないよう、mino-* を個別 external として管理する。
+# exclude を併用すると chezmoi が "inconsistent state" を出すため、スキルディレクトリ全体を取り込む。
+
+{{- $repo := "https://github.com/my-take-dev/inspired-mino-design-skills" }}
+{{- $tag := "0.9.0" }}
+{{- $url := printf "%s/archive/refs/tags/%s.tar.gz" $repo $tag }}
+{{- range list "mino-core" "mino-problem-framing" "mino-domain-model-completeness" "mino-design-by-contract" "mino-interface-implementation-separation" "mino-architecture-quality-strategy" "mino-reproducible-development" }}
+
+[".agents/skills/{{ . }}"]
+    type = "archive"
+    url = {{ $url | quote }}
+    stripComponents = 4
+    include = ["*/.agents/skills/{{ . }}/**"]
+    refreshPeriod = "168h"
+{{- end }}
