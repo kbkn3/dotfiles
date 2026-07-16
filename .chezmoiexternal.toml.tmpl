@@ -16,3 +16,17 @@
     include = ["*/.agents/skills/{{ . }}/**"]
     refreshPeriod = "168h"
 {{- end }}
+
+# oxc migration skills — https://github.com/oxc-project/oxc
+# ESLint/Prettier からの移行手順は upstream 追従が要るため、実体を複製せず tag に pin して取得する。
+# monorepo 全体の archive は SKILL.md 2枚に対して過大なので type = "file" で個別に取る。
+# oxlint/oxfmt は同一 monorepo で release されるため、tag は oxlint 側に揃える。
+
+{{- $oxcTag := "oxlint_v1.74.0" }}
+{{- range list "migrate-oxlint" "migrate-oxfmt" }}
+
+[".agents/skills/{{ . }}/SKILL.md"]
+    type = "file"
+    url = {{ printf "https://raw.githubusercontent.com/oxc-project/oxc/%s/.agents/skills/%s/SKILL.md" $oxcTag . | quote }}
+    refreshPeriod = "168h"
+{{- end }}
