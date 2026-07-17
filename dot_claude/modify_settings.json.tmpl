@@ -1,6 +1,8 @@
 #!/bin/sh
 # Claude Code は feedbackSurveyState など一部フィールドを自走で書き換える。
 # chezmoi 管理対象のフィールドだけ強制し、その他のフィールドは既存値を保持する。
+# hooks / enabledPlugins は本体・plugin インストーラ（herdr 等）・/plugin 操作の
+# 結果を本体が書く領域なので、chezmoi では強制せず既存値をそのまま通す。
 existing=$(cat)
 [ -z "$existing" ] && existing='{}'
 
@@ -10,20 +12,7 @@ exec jq -n --argjson existing "$existing" '
       "$schema": "https://json.schemastore.org/claude-code-settings.json",
       includeCoAuthoredBy: false,
       permissions: { defaultMode: "auto" },
-      hooks: { Stop: [ { matcher: "", hooks: [] } ] },
       statusLine: { type: "command", command: "~/.claude/statusline.py" },
-      enabledPlugins: {
-        "gopls-lsp@claude-plugins-official": true,
-        "typescript-lsp@claude-plugins-official": true,
-        "slack@claude-plugins-official": true,
-        "playwright@claude-plugins-official": true,
-        "github@claude-plugins-official": true,
-        "code-review@claude-plugins-official": true,
-        "skill-creator@claude-plugins-official": true,
-        "chrome-devtools-mcp@claude-plugins-official": true,
-        "frontend-design@claude-plugins-official": true,
-        "superpowers@claude-plugins-official": true
-      },
       alwaysThinkingEnabled: true,
       preferredNotifChannel: "terminal_bell",
       skipAutoPermissionPrompt: true
