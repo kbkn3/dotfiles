@@ -1,11 +1,13 @@
 #!/bin/sh
-# Codex は cd 時に [projects.*] を、起動時に [tui.model_availability_nux] を
-# 自走で書き換える。chezmoi 管理対象のフィールドだけ強制し、それらの動的
-# セクションは既存ファイルからそのまま引き継ぐ。
+# Codex 本体は model の自動アップグレードのほか [marketplaces.*] [desktop]
+# [hooks.state] [plugins.*] [features] [projects.*] [tui.*] など多数のセクションを
+# 自走で書き換える。既知リストだけを引き継ぐ whitelist 方式だと、本体が未知の
+# 新セクションを書くたびに apply で消える事故が再発するため、方式を反転する:
+# 人間が管理する下記の強制ブロック以外は、すべて既存ファイルの値をそのまま通す。
 existing=$(cat)
 
+# 人間管理のトップレベルキー。model は本体が自動移行するため強制しない。
 cat <<'STATIC_EOF'
-model = "gpt-5.5"
 model_reasoning_effort = "medium"
 hide_agent_reasoning = true
 network_access = true
@@ -15,6 +17,23 @@ notify = ["/Users/202204012/.codex/computer-use/Codex Computer Use.app/Contents/
 approval_policy = "on-request"
 approvals_reviewer = "guardian_subagent"
 sandbox_mode = "workspace-write"
+STATIC_EOF
+
+# 既存ファイルのトップレベルキー（最初のセクションヘッダより前）のうち、
+# 上の静的ブロックで強制していないもの（model, service_tier 等）を引き継ぐ。
+# TOML の制約上、トップレベルキーは全セクションより前に出力する必要がある。
+printf '%s\n' "$existing" | awk '
+  BEGIN {
+    n = split("model_reasoning_effort hide_agent_reasoning network_access personality web_search notify approval_policy approvals_reviewer sandbox_mode", a, " ")
+    for (i = 1; i <= n; i++) forced[a[i]] = 1
+  }
+  /^\[/ { exit }
+  /^#/ || NF == 0 { next }
+  !($1 in forced) { print }
+'
+
+# 人間管理のセクション。
+cat <<'STATIC_EOF'
 
 [mcp_servers.github]
 url = "https://api.githubcopilot.com/mcp"
@@ -29,6 +48,10 @@ approval_mode = "approve"
 # [mcp_servers.context7] は API key を含むため chezmoi 管理外。
 # 必要に応じて apply 後に手動で ~/.codex/config.toml に追記する。
 
+[mcp_servers.semble]
+command = "uvx"
+args = ["--from", "semble[mcp]", "semble"]
+
 [notice]
 hide_rate_limit_model_nudge = true
 
@@ -37,19 +60,6 @@ gpt-5-codex = "gpt-5.2-codex"
 "gpt-5.2-codex" = "gpt-5.3-codex"
 "gpt-5.3-codex" = "gpt-5.4"
 
-[features]
-multi_agent = true
-
-[plugins."github@openai-curated"]
-enabled = true
-
-[plugins."superpowers@openai-curated"]
-enabled = true
-
-[mcp_servers.semble]
-command = "uvx"
-args = ["--from", "semble[mcp]", "semble"]
-
 [sandbox_workspace_write]
 # workspace-write は既定でネット遮断。approval_policy=never は承認を消すだけで
 # ネットは開かないため、pnpm install 等の依存取得を通すには明示的に許可する。
@@ -57,9 +67,22 @@ network_access = true
 writable_roots = ["/Users/202204012/.agents/skills/agmsg/db", "/Users/202204012/.agents/skills/agmsg/teams", "/Users/202204012/.agents/skills/agmsg/run"]
 STATIC_EOF
 
-# 既存ファイルから [projects.*] と [tui.*] のセクションだけ抽出して引き継ぐ。
-# 次に [ で始まる別セクションが現れたら停止する。
+# 上で強制したセクション以外を、既存ファイルの並び順のまま引き継ぐ。
+# コメント行は引き継がない: Codex 本体はコメントを書かず、passthrough 領域に
+# 残っているコメントは過去の static ブロック由来の残骸で、二重出力の原因になる。
+# コメントは chezmoi source 側でのみ管理する。
 printf '%s\n' "$existing" | awk '
-  /^\[/ { keep = ($0 ~ /^\[(projects|tui)\./) ? 1 : 0; if (keep && !started) { print ""; started=1 } }
-  keep { print }
+  BEGIN {
+    n = split("mcp_servers.github mcp_servers.github.tools.create_pull_request mcp_servers.github.tools.update_pull_request mcp_servers.semble notice notice.model_migrations sandbox_workspace_write", a, " ")
+    for (i = 1; i <= n; i++) forced[a[i]] = 1
+  }
+  /^\[/ {
+    name = substr($0, 2)
+    sub(/\].*$/, "", name)
+    keep = !(name in forced)
+    in_section = 1
+    if (keep) { print ""; print }
+    next
+  }
+  in_section && keep && !/^#/ && NF > 0 { print }
 '
