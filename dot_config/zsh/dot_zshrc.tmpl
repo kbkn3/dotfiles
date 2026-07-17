@@ -101,6 +101,9 @@ fi
 # coreutils
 export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
 
+# Rancher Desktop (docker/nerdctl/kubectl)。本体は ~/.zshrc に書くが ZDOTDIR 構成では読まれないため手動で通す
+[[ -d "${HOME}/.rd/bin" ]] && export PATH="${HOME}/.rd/bin:$PATH"
+
 # ワークフロー関数を読み込み（fgc / fgl / fga / fkill / port / pro 等）
 [[ -f "${HOME}/.custom/functions.sh" ]] && source "${HOME}/.custom/functions.sh"
 
@@ -119,7 +122,14 @@ local_conf="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/conf.d/hosts/local.zsh"
 {{- end }}
 
 {{- if eq .profile "work" }}
+
 # Kiro CLI post block. Keep at the bottom of this file.
 [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
 {{- end }}
 export PATH="$HOME/.local/bin:$PATH"
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '{{ .chezmoi.homeDir }}/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '{{ .chezmoi.homeDir }}/Downloads/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '{{ .chezmoi.homeDir }}/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '{{ .chezmoi.homeDir }}/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
