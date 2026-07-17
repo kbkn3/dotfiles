@@ -112,13 +112,13 @@ codex exec --full-auto --sandbox read-only --cd <project_directory> "<request>"
 変更ファイルのレビュー:
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd /Users/202204012/repo/score-library "以下の変更ファイルをレビューしてください。対象: app/routes/stats_.$id_.tsx, server/application/usecases/mahjong/stats/read.stats.usecase.impl.test.ts。レビュー観点: (1) バグ・ロジックエラー, (2) セキュリティリスク, (3) パフォーマンス問題, (4) 設計・可読性の問題, (5) エッジケースの見落とし。各指摘はファイル名・行番号・種別・深刻度・指摘内容・修正案の形式で出力してください。確認や質問は不要です。具体的な提案・修正案・コード例まで自主的に出力してください。"
+codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "以下の変更ファイルをレビューしてください。対象: app/routes/stats_.$id_.tsx, server/application/usecases/mahjong/stats/read.stats.usecase.impl.test.ts。レビュー観点: (1) バグ・ロジックエラー, (2) セキュリティリスク, (3) パフォーマンス問題, (4) 設計・可読性の問題, (5) エッジケースの見落とし。各指摘はファイル名・行番号・種別・深刻度・指摘内容・修正案の形式で出力してください。確認や質問は不要です。具体的な提案・修正案・コード例まで自主的に出力してください。"
 ```
 
 特定観点に絞ったレビュー:
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd /Users/202204012/repo/score-library "app/screen/stats_.$id.tsx のTypeScript型安全性とReactパフォーマンス（不要な再レンダリング、メモ化の欠如）を重点的にレビューしてください。確認や質問は不要です。具体的な修正案・コード例まで自主的に出力してください。"
+codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "app/screen/stats_.$id.tsx のTypeScript型安全性とReactパフォーマンス（不要な再レンダリング、メモ化の欠如）を重点的にレビューしてください。確認や質問は不要です。具体的な修正案・コード例まで自主的に出力してください。"
 ```
 
 ##### 実行手順

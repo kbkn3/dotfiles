@@ -13,7 +13,7 @@ hide_agent_reasoning = true
 network_access = true
 personality = "pragmatic"
 web_search = "live"
-notify = ["/Users/202204012/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
+notify = ["{{ .chezmoi.homeDir }}/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
 approval_policy = "on-request"
 approvals_reviewer = "guardian_subagent"
 sandbox_mode = "workspace-write"
@@ -64,7 +64,7 @@ gpt-5-codex = "gpt-5.2-codex"
 # workspace-write は既定でネット遮断。approval_policy=never は承認を消すだけで
 # ネットは開かないため、pnpm install 等の依存取得を通すには明示的に許可する。
 network_access = true
-writable_roots = ["/Users/202204012/.agents/skills/agmsg/db", "/Users/202204012/.agents/skills/agmsg/teams", "/Users/202204012/.agents/skills/agmsg/run"]
+writable_roots = ["{{ .chezmoi.homeDir }}/.agents/skills/agmsg/db", "{{ .chezmoi.homeDir }}/.agents/skills/agmsg/teams", "{{ .chezmoi.homeDir }}/.agents/skills/agmsg/run"]
 STATIC_EOF
 
 # 上で強制したセクション以外を、既存ファイルの並び順のまま引き継ぐ。
