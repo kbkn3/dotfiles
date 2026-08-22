@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# 主 worktree から物理 .env* を、現在の worktree へコピーする。
+# git worktree add にも herdr にも env コピー機構がないための穴埋め。
+# `git worktree list` の先頭＝主 worktree（元 clone）という性質だけに依存するため、
+# herdr / ghq / 素の git worktree のいずれで作った worktree でも動く。
+# direnv/mise はシェル環境変数に載せるだけで .env ファイルを作らないので代替にならない。
+# 既存ファイルは上書きしない（worktree 側の手元調整を壊さないため）。
+set -euo pipefail
+
+main=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+here=$(git rev-parse --show-toplevel)
+
+if [ "$main" = "$here" ]; then
+  echo "ここは主 worktree なので何もしない: $here"
+  exit 0
+fi
+
+cd "$main"
+find . -name node_modules -prune -o -type f -name '.env*' ! -name '*.example' -print | while read -r f; do
+  rel="${f#./}"
+  dest="$here/$rel"
+  if [ -e "$dest" ]; then
+    echo "skip (既存): $rel"
+    continue
+  fi
+  mkdir -p "$(dirname "$dest")"
+  cp -p "$f" "$dest"
+  echo "copied: $rel"
+done

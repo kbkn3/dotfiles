@@ -4,6 +4,7 @@
 
 - zsh は `~/.zshenv` で `ZDOTDIR=~/.config/zsh` を設定する XDG 構成。`~/.zshrc` は一切読まれない。PATH やシェル設定の追記先は `~/.config/zsh/.zshrc`（非対話シェルでも必要なら `~/.zshenv` 側）。rcfile を自動編集するツールは `~/.zshrc` を書き換えて空振りするので manual 設定にする
 - dotfiles は chezmoi 管理。実ソースは `~/.local/share/chezmoi` の単一クローン（`chezmoi source-path` で確認可）。別クローンを作らない
+- git worktree を作成するときは `hwt <args>` を使う（`herdr worktree create` を包み、主 worktree から物理 `.env` を自動コピーする zsh 関数。定義は `~/.local/bin/worktree.zsh`）。非対話シェルでは未定義なので `source ~/.local/bin/worktree.zsh` してから使う。素の `git worktree add` で作った場合は作成後に worktree 内で `worktree-sync-env` を実行して env をコピーする（direnv/mise は物理 `.env` を作らないので代替にならない）
 
 ## 作業スタイル
 

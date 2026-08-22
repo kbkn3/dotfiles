@@ -121,6 +121,9 @@ local_conf="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/conf.d/hosts/local.zsh"
 [[ -f "${HOME}/.local/bin/aws_sso_switch.zsh" ]] && source "${HOME}/.local/bin/aws_sso_switch.zsh"
 {{- end }}
 
+# git worktree 作成時に主 worktree から .env をコピー（hwt 関数）
+[[ -f "${HOME}/.local/bin/worktree.zsh" ]] && source "${HOME}/.local/bin/worktree.zsh"
+
 {{- if eq .profile "work" }}
 
 # Kiro CLI post block. Keep at the bottom of this file.
