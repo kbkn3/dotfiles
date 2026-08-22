@@ -58,8 +58,10 @@ argument-hint: [対象ファイルやレビュー観点の説明]
 ##### 実行コマンド
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd <project_directory> "<request>"
+codex exec --ignore-user-config -s read-only --cd <project_directory> "<request>" < /dev/null
 ```
+
+`--ignore-user-config` が**書き込み防止の本体**である。外すとレビュアーがレビュー対象を書き換える（後述）。
 
 ##### プロンプトのルール
 
@@ -73,10 +75,49 @@ codex exec --full-auto --sandbox read-only --cd <project_directory> "<request>"
 
 | パラメータ | 説明 |
 |-----------|------|
-| `--full-auto` | 完全自動モードで実行（対話なし） |
-| `--sandbox read-only` | 読み取り専用サンドボックス（安全な分析用、ファイル変更なし） |
+| `--ignore-user-config` | `~/.codex/config.toml` を読まない。**これが書き込みを防ぐ唯一のレバー**（理由は後述） |
+| `-s read-only` | シェルコマンド用のサンドボックス指定。多層防御として付けるが、これ単体では書き込みを防げない |
 | `--cd <dir>` | 対象プロジェクトのディレクトリ（`git rev-parse --show-toplevel` で取得） |
 | `"<request>"` | レビュー依頼内容（日本語可） |
+| `< /dev/null` | codex exec は stdin を読むため、自動実行では明示的に閉じる |
+
+必要なら `-m <model>` でモデルを固定する。`--ignore-user-config` はユーザー設定のモデル指定も無効化するため、
+指定しないと codex の既定モデルになる。
+
+##### なぜ `--sandbox read-only` では防げないのか（2026-07-17 実測）
+
+**`--sandbox` はモデルが生成する「シェルコマンド」にしか効かない**（`codex exec --help` に明記）。
+codex のファイル編集は `apply_patch` ツール経由で、こちらは **approval ポリシー**の管轄である。
+`~/.codex/config.toml` に対象リポジトリの `[projects."…"] trust_level = "trusted"` があると
+apply_patch が自動承認され、`--sandbox read-only` を渡しても**ファイルは書き換えられる**。
+
+実測結果（codex-cli 0.144.4）:
+
+| 呼び出し | ヘッダ表示 | canary ファイル |
+|---|---|---|
+| `--full-auto --sandbox read-only` | `sandbox: workspace-write` | **書き換えられた** |
+| `--sandbox read-only` | `sandbox: workspace-write` | **書き換えられた** |
+| `-c sandbox_mode="read-only"` | `sandbox: workspace-write` | **書き換えられた** |
+| `--ignore-user-config -s read-only` | `approval: untrusted` | 無傷（apply_patch もシェル書き込みも `declined`） |
+
+`--ignore-user-config` を付けると `[projects]` の trust が外れて `approval: untrusted` になり、
+exec モードは承認を与えられない（`file change approval is not supported in exec mode`）ため、
+**apply_patch もシェル経由の書き込みも両方拒否される**。読み取りは正常に機能する。
+
+なお `--full-auto` は deprecated であり、`--sandbox` を `workspace-write` に上書きするため使わない。
+
+##### 実行後の検証（必須）
+
+codex の挙動は CLI のバージョンや設定で変わるため、**上記コマンドを使っても実行後に必ず確認する**:
+
+```bash
+cd <project_directory> && git status --short && git diff --stat
+```
+
+追跡ファイルに差分があればレビュアーが対象を書き換えている。`git checkout -- <file>` で復元し、
+その事実を必ずユーザーに報告すること（レビュー結果の信頼性に関わる）。
+
+過去に実際、codex がテストの検出力を確認するためのフォールト注入を作業ツリーに残置した事例がある。
 
 ##### リクエスト文の組み立て
 
@@ -112,13 +153,13 @@ codex exec --full-auto --sandbox read-only --cd <project_directory> "<request>"
 変更ファイルのレビュー:
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "以下の変更ファイルをレビューしてください。対象: app/routes/stats_.$id_.tsx, server/application/usecases/mahjong/stats/read.stats.usecase.impl.test.ts。レビュー観点: (1) バグ・ロジックエラー, (2) セキュリティリスク, (3) パフォーマンス問題, (4) 設計・可読性の問題, (5) エッジケースの見落とし。各指摘はファイル名・行番号・種別・深刻度・指摘内容・修正案の形式で出力してください。確認や質問は不要です。具体的な提案・修正案・コード例まで自主的に出力してください。"
+codex exec --ignore-user-config -s read-only --cd ~/repo/score-library "以下の変更ファイルをレビューしてください。対象: app/routes/stats_.$id_.tsx, server/application/usecases/mahjong/stats/read.stats.usecase.impl.test.ts。レビュー観点: (1) バグ・ロジックエラー, (2) セキュリティリスク, (3) パフォーマンス問題, (4) 設計・可読性の問題, (5) エッジケースの見落とし。各指摘はファイル名・行番号・種別・深刻度・指摘内容・修正案の形式で出力してください。確認や質問は不要です。具体的な提案・修正案・コード例まで自主的に出力してください。"
 ```
 
 特定観点に絞ったレビュー:
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "app/screen/stats_.$id.tsx のTypeScript型安全性とReactパフォーマンス（不要な再レンダリング、メモ化の欠如）を重点的にレビューしてください。確認や質問は不要です。具体的な修正案・コード例まで自主的に出力してください。"
+codex exec --ignore-user-config -s read-only --cd ~/repo/score-library "app/screen/stats_.$id.tsx のTypeScript型安全性とReactパフォーマンス（不要な再レンダリング、メモ化の欠如）を重点的にレビューしてください。確認や質問は不要です。具体的な修正案・コード例まで自主的に出力してください。"
 ```
 
 ##### 実行手順
@@ -127,8 +168,9 @@ codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "app/screen
 2. プロジェクトディレクトリを `git rev-parse --show-toplevel` で特定する
 3. 上記テンプレートに変更ファイル一覧を埋めてリクエスト文を作成する
 4. **リクエスト末尾に「確認や質問は不要です。具体的な提案・修正案・コード例まで自主的に出力してください。」が含まれていることを確認する**
-5. `codex exec --full-auto --sandbox read-only --cd <dir> "<request>"` を実行する
-6. codexの出力をそのまま返す
+5. `codex exec --ignore-user-config -s read-only --cd <dir> "<request>" < /dev/null` を実行する
+6. `git status --short && git diff --stat` で作業ツリーが汚れていないか確認する（汚れていたら復元して報告）
+7. codexの出力をそのまま返す
 
 ### Step 3: 初回合意分析
 
@@ -155,7 +197,7 @@ codex exec --full-auto --sandbox read-only --cd ~/repo/score-library "app/screen
 ##### 実行コマンド
 
 ```bash
-codex exec --full-auto --sandbox read-only --cd <project_directory> "<request>"
+codex exec --ignore-user-config -s read-only --cd <project_directory> "<request>" < /dev/null
 ```
 
 ##### リクエスト文の組み立て
