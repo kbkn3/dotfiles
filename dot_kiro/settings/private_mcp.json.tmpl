@@ -1,0 +1,42 @@
+{{/* 社内エンドポイントは公開 source に置かず、非追跡の chezmoi.toml [data] から注入する。空なら該当 MCP を出力しない */ -}}
+{
+  "mcpServers": {
+    "semble": {
+      "command": "uvx",
+      "args": ["--from", "semble[mcp]", "semble"]
+    },
+{{- if and (eq .profile "work") .confluenceMcpUrl }}
+    "confluence": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        {{ .confluenceMcpUrl | quote }},
+        "--transport",
+        "sse",
+        "--header",
+        "Authorization: Bearer ${CONFLUENCE_PERSONAL_ACCESS_TOKEN}"
+      ]
+    },
+{{- end }}
+{{- if and (eq .profile "work") .jiraMcpUrl }}
+    "jira": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        {{ .jiraMcpUrl | quote }},
+        "--transport",
+        "sse",
+        "--header",
+        "Authorization: Bearer ${JIRA_PERSONAL_ACCESS_TOKEN}"
+      ]
+    },
+{{- end }}
+    "Amplitude": {
+      "url": "https://mcp.amplitude.com/mcp"
+    },
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "obsidian-mcp", "{{ .chezmoi.homeDir }}/Documents/LIFULL/"]
+    }
+  }
+}

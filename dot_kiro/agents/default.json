@@ -10,10 +10,30 @@
   "allowedTools": [],
   "resources": [
     "file://AGENTS.md",
-    "file://README.md"
+    "file://README.md",
+    "file://.kiro/steering/**/*.md",
+    "file://~/.kiro/steering/**/*.md",
+    "skill://.kiro/skills/**/SKILL.md",
+    "skill://~/.kiro/skills/**/SKILL.md"
   ],
-  "hooks": {},
+  "hooks": [],
   "toolsSettings": {},
-  "useLegacyMcpJson": true,
-  "model": null
+  "model": null,
+  "includeMcpJson": true,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "./**"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 2,
+    "fingerprint": "sha256:c1779975bbdc766207ea119634ecee0db62896625b9e630a1cea283b4371e0be",
+    "source": "sha256:081bef75b191e1f9c5babd88795f5902067cf2f959b721af32f87f21e9d6a580"
+  }
 }
