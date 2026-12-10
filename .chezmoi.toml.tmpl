@@ -12,6 +12,8 @@ chezmoi init 時に対話で値を聞き、~/.config/chezmoi/chezmoi.toml に保
 {{-   $email = promptStringOnce . "email" "Git user.email" "" -}}
 {{- end -}}
 {{- $hostname := promptStringOnce . "hostname" "Hostname (空でOK、ホスト固有設定を分けたいときに使う)" "" -}}
+{{/* 空ならコミット署名を設定しない。鍵はマシンごとに異なるため data に置く */ -}}
+{{- $signingKey := promptStringOnce . "signingKey" "GPG signing key ID (空で署名しない)" "" -}}
 {{/* 社内エンドポイントは公開 source に置かず、非追跡の chezmoi.toml [data] にのみ保存する。空なら該当 MCP を登録しない */ -}}
 {{- $confluenceMcpUrl := "" -}}
 {{- $jiraMcpUrl := "" -}}
@@ -25,5 +27,6 @@ chezmoi init 時に対話で値を聞き、~/.config/chezmoi/chezmoi.toml に保
     name = {{ $name | quote }}
     email = {{ $email | quote }}
     hostname = {{ $hostname | quote }}
+    signingKey = {{ $signingKey | quote }}
     confluenceMcpUrl = {{ $confluenceMcpUrl | quote }}
     jiraMcpUrl = {{ $jiraMcpUrl | quote }}

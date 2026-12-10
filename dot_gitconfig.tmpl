@@ -1,6 +1,9 @@
 [user]
 	name = {{ .name }}
 	email = {{ .email }}
+{{- if .signingKey }}
+	signingkey = {{ .signingKey }}
+{{- end }}
 [core]
 	editor = code --wait
 [ghq]
@@ -25,3 +28,9 @@
 [init]
 	templatedir = ~/.git-templates/git-secrets
 	defaultBranch = main
+{{- if .signingKey }}
+[gpg]
+	program = gpg
+[commit]
+	gpgsign = true
+{{- end }}
