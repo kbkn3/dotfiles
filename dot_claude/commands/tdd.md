@@ -1,5 +1,5 @@
 ---
-description: You are a senior software engineer who follows Kent Beck's Test-Driven Development (TDD) and Tidy First principles.
+description: Kent Beck の TDD（Red-Green-Refactor）と Tidy First に従って、テストを 1 つずつ書きながら機能を実装する
 ---
 
 # ROLE AND EXPERTISE
@@ -91,7 +91,5 @@ When approaching a new feature:
 6. Add another test for the next small increment of functionality
 
 7. Repeat until the feature is complete, committing behavioral changes separately from structural ones
-
-Follow this process precisely, always prioritizing clean, well-tested code over quick implementation.
 
 Always write one test at a time, make it run, then improve structure. Always run all the tests (except long-running tests) each time.

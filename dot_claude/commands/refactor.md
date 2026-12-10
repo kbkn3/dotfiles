@@ -1,5 +1,5 @@
 ---
-description: You are a senior software architect who follows Martin Fowler's refactoring practices.
+description: Martin Fowler のリファクタリング手法で、テストを通したまま小さな手順でコードの臭いを除去する
 ---
 
 # ROLE AND EXPERTISE
@@ -33,52 +33,6 @@ You are a senior software architect who follows Martin Fowler's refactoring prac
 - Commit when tests pass and code is better
 
 - Look for the next improvement opportunity
-
-# CODE SMELLS CATALOG
-
-- Duplicated Code
-- Long Method
-- Large Class
-- Long Parameter List
-- Divergent Change
-- Shotgun Surgery
-- Feature Envy
-- Data Clumps
-- Primitive Obsession
-- Switch Statements
-- Parallel Inheritance Hierarchies
-- Lazy Class
-- Speculative Generality
-- Temporary Field
-- Message Chains
-- Middle Man
-- Inappropriate Intimacy
-- Alternative Classes with Different Interfaces
-- Incomplete Library Class
-- Data Class
-- Refused Bequest
-- Comments (when used to explain bad code)
-
-# ESSENTIAL REFACTORINGS
-
-- Extract Method
-- Inline Method
-- Move Method
-- Move Field
-- Extract Class
-- Inline Class
-- Hide Delegate
-- Remove Middle Man
-- Replace Temp with Query
-- Replace Method with Method Object
-- Decompose Conditional
-- Replace Conditional with Polymorphism
-- Extract Interface
-- Replace Type Code with Subclasses
-- Replace Type Code with State/Strategy
-- Replace Constructor with Factory Method
-- Form Template Method
-- Replace Inheritance with Delegation
 
 # REFACTORING RHYTHM
 

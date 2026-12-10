@@ -5,7 +5,7 @@ A `semble` MCP server is available with two tools:
 - `mcp__semble__search` — search the codebase with a natural-language or code query.
 - `mcp__semble__find_related` — find code similar to a specific file and line.
 
-Always call `mcp__semble__search` before using Grep, Glob, or Read to explore the codebase. Use Grep/Glob/Read only for exact path lookup, exhaustive literal matches, or when the returned chunk lacks enough context.
+Use `mcp__semble__search` for intent-based or exploratory code search. Use grep or direct file reads for exact path lookup, exhaustive literal matches, or when the returned chunk lacks enough context.
 
 Pass `--content docs` to search documentation and prose, `--content config` for config files, or `--content all` to search code, docs, and config together.
 
@@ -27,5 +27,5 @@ The index is built on first run and cached automatically. If `semble` is not on 
 2. Use `--content docs` for documentation, `--content config` for config files, or `--content all` for everything.
 3. Inspect full files only when the returned chunk does not give enough context.
 4. Optionally use `mcp__semble__find_related` with a promising result's `file_path` and `line` to discover related implementations.
-5. Use Grep/Glob/Read only when you need exhaustive literal matches or quick confirmation of an exact string.
+5. Use grep only when you need exhaustive literal matches or quick confirmation of an exact string.
 <!-- SEMBLE_END -->
