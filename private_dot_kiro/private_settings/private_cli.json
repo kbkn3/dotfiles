@@ -6,5 +6,10 @@
   "chat.enableTodoList": true,
   "chat.enableTangentMode": true,
   "chat.defaultAgent": "default",
-  "mcp.loadedBefore": true
+  "mcp.loadedBefore": true,
+  "chat.terminalTitle": true,
+  "chat.statusLine.tui": {
+    "usage": true,
+    "credits": true
+  }
 }
