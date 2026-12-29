@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# mise は CLI だけを入れるため、操作対象の Chrome を別途取得する。
+# version の変更が再実行のトリガーになる。
+
+set -euo pipefail
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise not found; skipping agent-browser setup" >&2
+  exit 0
+fi
+
+mise exec "agent-browser@{{ index (include "dot_config/mise/config.toml" | fromToml) "tools" "agent-browser" }}" -- agent-browser install

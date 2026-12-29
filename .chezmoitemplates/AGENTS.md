@@ -14,6 +14,7 @@
 
 - 各言語の公式スタイルガイドに従う（Python なら PEP 8、Go なら Google スタイルガイドなど）
 - ライブラリ・フレームワークについては Context7 MCP を利用して調べる
+- ブラウザ操作は、ユーザーのログイン済み Chrome が必要な場合を除き `agent-browser` を使う。最初に `agent-browser skills get core` を読む。無名セッションは他のエージェントと共有されるため、全コマンドに `--session "$(agent-browser session id --scope worktree --prefix task)"` を付け、終わったら `close` する
 - 変更後は適切なリンターや型チェックを実行する
 - 明示的に求められない限りテストは作成しない
 

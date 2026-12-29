@@ -30,3 +30,22 @@
     url = {{ printf "https://raw.githubusercontent.com/oxc-project/oxc/%s/.agents/skills/%s/SKILL.md" $oxcTag . | quote }}
     refreshPeriod = "168h"
 {{- end }}
+
+# agent-browser — https://github.com/vercel-labs/agent-browser
+# mise が入れるのは単体バイナリで `agent-browser skills get` の参照する skill-data を含まないため、別途配置する。
+# CLI とガイドの版ずれを防ぐため、tag は mise の config.toml の version から導出する。
+
+{{- $agentBrowserVersion := index (include "dot_config/mise/config.toml" | fromToml) "tools" "agent-browser" }}
+
+[".agents/skills/agent-browser/SKILL.md"]
+    type = "file"
+    url = {{ printf "https://raw.githubusercontent.com/vercel-labs/agent-browser/v%s/skills/agent-browser/SKILL.md" $agentBrowserVersion | quote }}
+    refreshPeriod = "168h"
+
+[".agent-browser/skill-data"]
+    type = "archive"
+    url = {{ printf "https://github.com/vercel-labs/agent-browser/archive/refs/tags/v%s.tar.gz" $agentBrowserVersion | quote }}
+    exact = true
+    stripComponents = 2
+    include = ["*/skill-data/**"]
+    refreshPeriod = "168h"

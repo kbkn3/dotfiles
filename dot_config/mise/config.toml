@@ -1,4 +1,5 @@
 [tools]
+agent-browser = "0.45.1"
 bun = "latest"
 "github:mpyw/declscope" = "0.15.0"
 "github:trasta298/keifu" = "latest"
